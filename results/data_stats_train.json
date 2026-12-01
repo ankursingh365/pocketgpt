@@ -1,0 +1,58 @@
+{
+  "split": "train",
+  "stories": 767745,
+  "total_chars": 617061800,
+  "total_words": 123323064,
+  "words_per_story": {
+    "mean": 160.6,
+    "median": 144,
+    "p95": 294,
+    "max": 902
+  },
+  "unique_words": 29588,
+  "words_seen_once": 7534,
+  "top_4096_words_coverage_pct": 99.39,
+  "unique_chars": 176,
+  "top_non_ascii_chars": [
+    [
+      "”",
+      46215
+    ],
+    [
+      "“",
+      46118
+    ],
+    [
+      "’",
+      33122
+    ],
+    [
+      "–",
+      1690
+    ],
+    [
+      "—",
+      743
+    ],
+    [
+      "‘",
+      594
+    ],
+    [
+      "…",
+      167
+    ],
+    [
+      "é",
+      72
+    ],
+    [
+      " ",
+      20
+    ],
+    [
+      "ó",
+      15
+    ]
+  ]
+}

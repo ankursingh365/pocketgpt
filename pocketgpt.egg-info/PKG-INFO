@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: pocketgpt
+Version: 0.1.0
+Summary: A GPT language model built and trained from scratch on a laptop GPU
+Requires-Python: >=3.11

@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+pocketgpt/__init__.py
+pocketgpt.egg-info/PKG-INFO
+pocketgpt.egg-info/SOURCES.txt
+pocketgpt.egg-info/dependency_links.txt
+pocketgpt.egg-info/top_level.txt

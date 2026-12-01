@@ -1,0 +1,58 @@
+{
+  "split": "valid",
+  "stories": 27630,
+  "total_chars": 22067904,
+  "total_words": 4410641,
+  "words_per_story": {
+    "mean": 159.6,
+    "median": 144,
+    "p95": 287,
+    "max": 818
+  },
+  "unique_words": 10563,
+  "words_seen_once": 2517,
+  "top_4096_words_coverage_pct": 99.43,
+  "unique_chars": 88,
+  "top_non_ascii_chars": [
+    [
+      "”",
+      1642
+    ],
+    [
+      "“",
+      1630
+    ],
+    [
+      "’",
+      1183
+    ],
+    [
+      "–",
+      69
+    ],
+    [
+      "‘",
+      38
+    ],
+    [
+      "—",
+      30
+    ],
+    [
+      "…",
+      9
+    ],
+    [
+      "é",
+      4
+    ],
+    [
+      "",
+      3
+    ],
+    [
+      "",
+      2
+    ]
+  ]
+}
