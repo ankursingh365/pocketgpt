@@ -1,0 +1,22 @@
+{
+  "tokenizer": "assets/tokenizer_4096.json",
+  "vocab_size": 4096,
+  "eot_id": 4095,
+  "dtype": "uint16",
+  "valid": {
+    "file": "valid.bin",
+    "stories": 27630,
+    "tokens": 5576037,
+    "chars": 22067915,
+    "size_mb": 10.6,
+    "seconds": 4.2
+  },
+  "train": {
+    "file": "train.bin",
+    "stories": 767745,
+    "tokens": 155991625,
+    "chars": 617062120,
+    "size_mb": 297.5,
+    "seconds": 105.5
+  }
+}

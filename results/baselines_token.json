@@ -1,0 +1,28 @@
+{
+  "uniform": {
+    "nats_per_token": 8.3178,
+    "perplexity_per_token": 4096.0,
+    "bits_per_char": 3.0321
+  },
+  "unigram": {
+    "nats_per_token": 5.8768,
+    "perplexity_per_token": 356.67,
+    "bits_per_char": 2.1423
+  },
+  "bigram_k1.0": {
+    "nats_per_token": 3.5752,
+    "perplexity_per_token": 35.7,
+    "bits_per_char": 1.3033
+  },
+  "bigram_k0.1": {
+    "nats_per_token": 3.5235,
+    "perplexity_per_token": 33.9,
+    "bits_per_char": 1.2844
+  },
+  "bigram_k0.01": {
+    "nats_per_token": 3.522,
+    "perplexity_per_token": 33.85,
+    "bits_per_char": 1.2839
+  },
+  "char_bigram_for_reference_bits_per_char": 3.2966
+}
