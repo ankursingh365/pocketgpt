@@ -1,0 +1,19 @@
+{
+  "uniform": {
+    "nats_per_char": 4.5218,
+    "bits_per_char": 6.5236,
+    "perplexity_per_char": 92.0
+  },
+  "unigram": {
+    "nats_per_char": 3.0579,
+    "bits_per_char": 4.4116,
+    "perplexity_per_char": 21.28
+  },
+  "bigram": {
+    "nats_per_char": 2.285,
+    "bits_per_char": 3.2966,
+    "perplexity_per_char": 9.83
+  },
+  "char_vocab_size": 92,
+  "train_chars_used": 20000133
+}
