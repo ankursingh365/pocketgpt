@@ -1,0 +1,14 @@
+{
+  "vocab_size": 4096,
+  "chars_per_token": 3.977,
+  "tokens_per_word": 1.258,
+  "tokens_per_story": {
+    "median": 180,
+    "p95": 376,
+    "max": 1176
+  },
+  "pct_stories_fit_512": 98.26,
+  "pct_stories_fit_256": 87.65,
+  "roundtrip_failures": 0,
+  "encode_speed_chars_per_sec": 6818113
+}

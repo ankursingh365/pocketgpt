@@ -1,0 +1,11 @@
+{
+  "ours": {
+    "chars_per_token": 3.975,
+    "encode_seconds_5k_stories": 0.45
+  },
+  "huggingface": {
+    "chars_per_token": 3.975,
+    "encode_seconds_5k_stories": 0.28,
+    "train_seconds": 11.3
+  }
+}
