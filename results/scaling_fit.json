@@ -1,0 +1,64 @@
+{
+  "fit": {
+    "form": "L(N) = E + A * N^-alpha  (N = non-embedding parameters)",
+    "E": 1.1049,
+    "A": 85.349,
+    "alpha": 0.3554,
+    "pure_power_law_alpha": 0.0903,
+    "predicted_loss_50M": 1.2615,
+    "predicted_loss_100M": 1.2273,
+    "note": "all models trained on the same 155.6M tokens; extrapolation assumes that data budget"
+  },
+  "runs": [
+    {
+      "model": "tiny",
+      "params_total": 1377408,
+      "params_non_embedding": 853120,
+      "tokens": 155648000,
+      "val_loss": 1.7706,
+      "val_bits_per_char": 0.6454,
+      "train_minutes": 15.11,
+      "train_flops": 1286344802304000
+    },
+    {
+      "model": "small",
+      "params_total": 3443136,
+      "params_non_embedding": 2656704,
+      "tokens": 155648000,
+      "val_loss": 1.5487,
+      "val_bits_per_char": 0.5645,
+      "train_minutes": 20.64,
+      "train_flops": 3215503392768000
+    },
+    {
+      "model": "medium",
+      "params_total": 7475456,
+      "params_non_embedding": 6426880,
+      "tokens": 155648000,
+      "val_loss": 1.4322,
+      "val_bits_per_char": 0.5221,
+      "train_minutes": 35.65,
+      "train_flops": 6981238652928000
+    },
+    {
+      "model": "large",
+      "params_total": 15735168,
+      "params_non_embedding": 14162304,
+      "tokens": 155648000,
+      "val_loss": 1.3465,
+      "val_bits_per_char": 0.4909,
+      "train_minutes": 46.93,
+      "train_flops": 14694884573184000
+    },
+    {
+      "model": "xl",
+      "params_total": 26215616,
+      "params_non_embedding": 24380608,
+      "tokens": 155648000,
+      "val_loss": 1.3087,
+      "val_bits_per_char": 0.4771,
+      "train_minutes": 73.96,
+      "train_flops": 24482449195008000
+    }
+  ]
+}

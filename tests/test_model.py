@@ -59,3 +59,10 @@ def test_can_memorize_one_batch():
             loss.backward()
             opt.step()
         assert loss.item() < 1.0, f"{pos}: loss stuck at {loss.item():.2f}"
+
+def test_num_params_and_generate_exist_and_work():
+    """train.py relies on these two methods."""
+    model = GPT(tiny_cfg()).eval()
+    assert model.num_params() > model.num_params(non_embedding=True) > 0
+    out = model.generate(torch.tensor([[1, 2, 3]]), max_new_tokens=5, temperature=1.0, top_k=10)
+    assert out.shape == (1, 8)                    # 3 prompt tokens + 5 new ones

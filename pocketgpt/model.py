@@ -72,12 +72,14 @@ def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.T
     rotated = torch.stack((x1 * cos - x2 * sin, x1 * sin + x2 * cos), dim=-1)
     return rotated.flatten(-2)                                          # re-interleave the pairs
 
+
 class KVCache:
     """Preallocated keys/values for one layer: (batch, n_head, max_len, head_dim)."""
 
     def __init__(self, batch_size: int, n_head: int, max_len: int, head_dim: int, device, dtype):
         self.k = torch.zeros(batch_size, n_head, max_len, head_dim, device=device, dtype=dtype)
         self.v = torch.zeros_like(self.k)
+
 
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: GPTConfig):
@@ -87,24 +89,25 @@ class CausalSelfAttention(nn.Module):
         self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)      # W_O: mixes the heads
         self.use_rope = cfg.pos_encoding == "rope"
 
-    def forward(self, x, cos, sin, cache: "KVCache | None" = None, start_pos: int = 0):
+    def forward(self, x, cos, sin, cache: KVCache | None = None, start_pos: int = 0):
         B, T, C = x.shape
-        q, k, v = self.qkv(x).split(C, dim=-1)
+        q, k, v = self.qkv(x).split(C, dim=-1)                           # each (B, T, C)
+        # Split the width into heads: (B, T, C) -> (B, n_head, T, head_dim)
         q = q.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         k = k.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         v = v.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         if self.use_rope:
-            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)      # position enters here
         if cache is not None:
             assert T == 1 or start_pos == 0, "prefill must start at position 0"
-            cache.k[:B, :, start_pos:start_pos + T] = k          # store the new keys/values...
+            cache.k[:B, :, start_pos:start_pos + T] = k                  # store the new keys/values...
             cache.v[:B, :, start_pos:start_pos + T] = v
-            k = cache.k[:B, :, :start_pos + T]                   # ...and attend over everything so far
+            k = cache.k[:B, :, :start_pos + T]                           # ...and attend over everything so far
             v = cache.v[:B, :, :start_pos + T]
         # Several queries at once (training / prompt prefill) need the causal mask.
         # A single new query may look at every earlier position, so no mask is needed.
         y = F.scaled_dot_product_attention(q, k, v, is_causal=T > 1)
-        y = y.transpose(1, 2).contiguous().view(B, T, C)
+        y = y.transpose(1, 2).contiguous().view(B, T, C)                 # concatenate the heads
         return self.proj(y)
 
 
@@ -131,7 +134,7 @@ class Block(nn.Module):
         self.norm2 = RMSNorm(cfg.d_model)
         self.mlp = SwiGLU(cfg)
 
-    def forward(self, x, cos, sin, cache=None, start_pos: int = 0):
+    def forward(self, x, cos, sin, cache: KVCache | None = None, start_pos: int = 0):
         x = x + self.attn(self.norm1(x), cos, sin, cache, start_pos)
         x = x + self.mlp(self.norm2(x))
         return x
@@ -167,22 +170,24 @@ class GPT(nn.Module):
 
     def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None,
                 caches: list[KVCache] | None = None, start_pos: int = 0):
-        """idx: (B, T) token ids starting at absolute position start_pos."""
+        """idx: (B, T) token ids starting at absolute position start_pos.
+        Returns logits (B, T, V) and, if targets are given, the loss."""
         B, T = idx.shape
         if start_pos + T > self.cfg.block_size:
             raise ValueError(f"positions up to {start_pos + T} exceed block_size {self.cfg.block_size}")
 
-        x = self.tok_emb(idx)
+        x = self.tok_emb(idx)                                            # (B, T, d)
         if self.pos_emb is not None:
             x = x + self.pos_emb(torch.arange(start_pos, start_pos + T, device=idx.device))
-        cos = self.rope_cos[start_pos:start_pos + T]           # rotation angles for THESE positions
+        cos = self.rope_cos[start_pos:start_pos + T]                     # rotation angles for THESE positions
         sin = self.rope_sin[start_pos:start_pos + T]
         for i, block in enumerate(self.blocks):
             x = block(x, cos, sin, None if caches is None else caches[i], start_pos)
-        logits = self.lm_head(self.norm_f(x))
+        logits = self.lm_head(self.norm_f(x))                            # (B, T, V)
 
         loss = None
         if targets is not None:
+            # Flatten so every position is one classification over V tokens.
             loss = F.cross_entropy(logits.view(-1, logits.size(-1)).float(), targets.view(-1))
         return logits, loss
 
@@ -191,17 +196,27 @@ class GPT(nn.Module):
         return [KVCache(batch_size, self.cfg.n_head, self.cfg.block_size, self.cfg.head_dim, device, dtype)
                 for _ in range(self.cfg.n_layer)]
 
+    def num_params(self, non_embedding: bool = False) -> int:
+        """Parameter count (the tied embedding is counted once)."""
+        n = sum(p.numel() for p in self.parameters())
+        if non_embedding:
+            n -= self.tok_emb.weight.numel()
+            if self.pos_emb is not None:
+                n -= self.pos_emb.weight.numel()
+        return n
+
     @torch.no_grad()
     def generate(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 1.0,
                  top_k: int | None = None, eot_id: int | None = None) -> torch.Tensor:
-        """Simple sampling loop: predict a token, append it, repeat. (Upgraded in step 10.)"""
+        """Simple sampling loop used for the samples printed during training
+        (the full-featured, KV-cached version lives in pocketgpt/generate.py)."""
         for _ in range(max_new_tokens):
-            context = idx[:, -self.cfg.block_size:]                  # never exceed the context
+            context = idx[:, -self.cfg.block_size:]                      # never exceed the context
             logits, _ = self(context)
-            logits = logits[:, -1, :].float() / max(temperature, 1e-6)  # only the last position
+            logits = logits[:, -1, :].float() / max(temperature, 1e-6)   # only the last position
             if top_k is not None:
                 kth_best = torch.topk(logits, min(top_k, logits.size(-1))).values[:, [-1]]
-                logits[logits < kth_best] = float("-inf")              # keep only the top k tokens
+                logits[logits < kth_best] = float("-inf")                # keep only the top k tokens
             next_id = torch.multinomial(torch.softmax(logits, dim=-1), num_samples=1)
             idx = torch.cat([idx, next_id], dim=1)
             if eot_id is not None and (next_id == eot_id).all():
