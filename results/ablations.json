@@ -1,0 +1,66 @@
+{
+  "ablations": {
+    "baseline (RoPE, ctx 512, vocab 4096)": {
+      "run": "scale_small",
+      "params": 3443136,
+      "vocab": 4096,
+      "context": 512,
+      "val_loss_per_token": 1.5487,
+      "val_bits_per_char": 0.5645,
+      "train_minutes": 20.64,
+      "bpc_change_vs_baseline_pct": 0.0
+    },
+    "learned positions": {
+      "run": "abl_learned_pos",
+      "params": 3541440,
+      "vocab": 4096,
+      "context": 512,
+      "val_loss_per_token": 1.5773,
+      "val_bits_per_char": 0.575,
+      "train_minutes": 16.59,
+      "bpc_change_vs_baseline_pct": 1.86
+    },
+    "context 256": {
+      "run": "abl_ctx256",
+      "params": 3443136,
+      "vocab": 4096,
+      "context": 256,
+      "val_loss_per_token": 1.5954,
+      "val_bits_per_char": 0.5816,
+      "train_minutes": 16.83,
+      "bpc_change_vs_baseline_pct": 3.03
+    },
+    "vocab 2048": {
+      "run": "abl_vocab2048",
+      "params": 3049920,
+      "vocab": 2048,
+      "context": 512,
+      "val_loss_per_token": 1.4977,
+      "val_bits_per_char": 0.5898,
+      "train_minutes": 16.31,
+      "bpc_change_vs_baseline_pct": 4.48
+    },
+    "vocab 8192": {
+      "run": "abl_vocab8192",
+      "params": 4229568,
+      "vocab": 8192,
+      "context": 512,
+      "val_loss_per_token": 1.5608,
+      "val_bits_per_char": 0.5524,
+      "train_minutes": 19.21,
+      "bpc_change_vs_baseline_pct": -2.14
+    }
+  },
+  "context_comparison_nats_per_token": {
+    "ctx512_model_on_256_windows": 1.604,
+    "ctx256_model_on_256_windows": 1.5954,
+    "ctx512_model_on_512_windows": 1.5487
+  },
+  "loss_by_position_512": {
+    "pos_1": 3.856,
+    "pos_16": 2.026,
+    "pos_128": 1.549,
+    "pos_256": 1.497,
+    "pos_512": 1.625
+  }
+}

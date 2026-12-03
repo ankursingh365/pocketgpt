@@ -9,16 +9,16 @@ from pathlib import Path
 import torch
 
 from pocketgpt.dataset import TokenDataset
+from pocketgpt.evaluation import evaluate_loss
 from pocketgpt.model import GPT, MODEL_CONFIGS, GPTConfig
 from pocketgpt.tokenizer import BPETokenizer
-
-EVAL_BATCH = 16    # fixed for every model, so all runs are scored on the SAME validation windows
 
 
 def get_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", choices=list(MODEL_CONFIGS), default="small")
     p.add_argument("--run-name", default=None, help="name for checkpoints/ and logs (default: model name)")
+    p.add_argument("--data-dir", default="data", help="folder with train.bin, valid.bin, meta.json")
     p.add_argument("--micro-batch", type=int, default=64)
     p.add_argument("--grad-accum", type=int, default=1)
     p.add_argument("--block-size", type=int, default=512)
@@ -55,21 +55,6 @@ def make_optimizer(model: GPT, args) -> torch.optim.AdamW:
     return torch.optim.AdamW(groups, lr=args.lr, betas=(0.9, 0.95), eps=1e-8, fused=True)
 
 
-@torch.no_grad()
-def evaluate(model: GPT, val_ds: TokenDataset, n_batches: int) -> float:
-    """Average loss on a FIXED set of validation windows (same seed every time)."""
-    model.eval()
-    gen = torch.Generator().manual_seed(0)
-    total = 0.0
-    for _ in range(n_batches):
-        x, y = val_ds.get_batch(EVAL_BATCH, generator=gen)
-        with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-            _, loss = model(x, y)
-        total += loss.item()
-    model.train()
-    return total / n_batches
-
-
 def save_checkpoint(path: Path, model, opt, args, step, tokens_seen, best_val) -> None:
     tmp = path.with_suffix(".tmp")
     torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(),
@@ -89,7 +74,8 @@ def main() -> None:
     log_path = Path("results") / "runs" / f"{run}.jsonl"
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
-    meta = json.loads(Path("data/meta.json").read_text())
+    data_dir = Path(args.data_dir)
+    meta = json.loads((data_dir / "meta.json").read_text())
     chars_per_token = meta["valid"]["chars"] / meta["valid"]["tokens"]   # to convert loss -> bits/char
     tok = BPETokenizer.load(meta["tokenizer"])
 
@@ -97,8 +83,8 @@ def main() -> None:
                     pos_encoding=args.pos_encoding, **MODEL_CONFIGS[args.model])
     model = GPT(cfg).to("cuda")
     opt = make_optimizer(model, args)
-    train_ds = TokenDataset("data/train.bin", args.block_size)
-    val_ds = TokenDataset("data/valid.bin", args.block_size)
+    train_ds = TokenDataset(data_dir / "train.bin", args.block_size)
+    val_path = data_dir / "valid.bin"
 
     step, tokens_seen, best_val = 0, 0, float("inf")
     ckpt_path = run_dir / "latest.pt"
@@ -112,8 +98,9 @@ def main() -> None:
         log_path.unlink()                                  # fresh run -> fresh log
 
     tokens_per_step = args.micro_batch * args.grad_accum * args.block_size
-    print(f"{run}: {model.num_params():,} params | {tokens_per_step:,} tokens/step | "
-          f"{args.max_steps:,} steps = {tokens_per_step * args.max_steps / 1e6:.0f}M tokens")
+    print(f"{run}: {model.num_params():,} params | vocab {cfg.vocab_size} | context {cfg.block_size} | "
+          f"{tokens_per_step:,} tokens/step | {args.max_steps:,} steps = "
+          f"{tokens_per_step * args.max_steps / 1e6:.0f}M tokens")
 
     prompt = torch.tensor([tok.encode("Once upon a time")], device="cuda")
     train_loss_sum, train_loss_n = 0.0, 0
@@ -151,7 +138,7 @@ def main() -> None:
 
             # ---- evaluation, sample, checkpoint
             if step % args.eval_interval == 0 or step == args.max_steps:
-                val_loss = evaluate(model, val_ds, args.eval_batches)
+                val_loss = evaluate_loss(model, val_path, args.block_size, args.eval_batches)
                 bpc = val_loss / chars_per_token / math.log(2)
                 model.eval()
                 sample = tok.decode(model.generate(prompt, 60, temperature=0.8, top_k=50,
@@ -169,6 +156,7 @@ def main() -> None:
                 train_loss_sum, train_loss_n = 0.0, 0
                 best_val = min(best_val, val_loss)
                 save_checkpoint(ckpt_path, model, opt, args, step, tokens_seen, best_val)
+                t_print, tokens_at_print = time.perf_counter(), tokens_seen   # don't count eval time
 
     except KeyboardInterrupt:
         save_checkpoint(ckpt_path, model, opt, args, step, tokens_seen, best_val)
@@ -177,7 +165,7 @@ def main() -> None:
 
     # Final weights only, in half precision: small file for generation and the app.
     torch.save({"model": {k: v.half() for k, v in model.state_dict().items()},
-                "config": asdict(cfg)}, run_dir / "final_fp16.pt")
+                "config": asdict(cfg), "tokenizer": meta["tokenizer"]}, run_dir / "final_fp16.pt")
     print(f"Done in {(time.perf_counter() - t_start) / 60:.1f} min. Best val loss {best_val:.4f}")
 
 

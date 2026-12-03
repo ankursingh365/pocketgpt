@@ -1,4 +1,5 @@
-"""Tokenize TinyStories into flat uint16 token files: data/train.bin and data/valid.bin."""
+"""Tokenize TinyStories into flat uint16 token files: <out-dir>/train.bin and <out-dir>/valid.bin."""
+import argparse
 import json
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ from pocketgpt.data import iter_stories
 from pocketgpt.tokenizer import BPETokenizer, normalize_text
 
 FLUSH_EVERY = 5_000_000          # tokens held in RAM before writing them to disk
-DATA = Path("data")
+RAW = Path("data")               # where the raw tinystories_*.txt files live
 
 
 def tokenize_file(tok: BPETokenizer, src: Path, dst: Path) -> dict:
@@ -36,24 +37,30 @@ def tokenize_file(tok: BPETokenizer, src: Path, dst: Path) -> dict:
 
 
 def main() -> None:
-    tok = BPETokenizer.load("assets/tokenizer_4096.json")
-    assert tok.vocab_size <= 2**16, "uint16 can only hold ids below 65,536"
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--tokenizer", default="assets/tokenizer_4096.json")
+    p.add_argument("--out-dir", default="data")
+    args = p.parse_args()
 
-    meta = {"tokenizer": "assets/tokenizer_4096.json", "vocab_size": tok.vocab_size,
-            "eot_id": tok.eot_id, "dtype": "uint16"}
+    tok = BPETokenizer.load(args.tokenizer)
+    assert tok.vocab_size <= 2**16, "uint16 can only hold ids below 65,536"
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    meta = {"tokenizer": args.tokenizer, "vocab_size": tok.vocab_size, "eot_id": tok.eot_id, "dtype": "uint16"}
     for split in ["valid", "train"]:
         start = time.perf_counter()
-        info = tokenize_file(tok, DATA / f"tinystories_{split}.txt", DATA / f"{split}.bin")
+        info = tokenize_file(tok, RAW / f"tinystories_{split}.txt", out / f"{split}.bin")
         info["seconds"] = round(time.perf_counter() - start, 1)
         meta[split] = info
         print(info)
 
-    (DATA / "meta.json").write_text(json.dumps(meta, indent=2))
-    Path("results").mkdir(exist_ok=True)
-    (Path("results") / "dataset_stats.json").write_text(json.dumps(meta, indent=2))
+    (out / "meta.json").write_text(json.dumps(meta, indent=2))
+    if args.out_dir == "data":
+        Path("results").mkdir(exist_ok=True)
+        (Path("results") / "dataset_stats.json").write_text(json.dumps(meta, indent=2))
 
-    # Sanity check: read the first tokens back and decode them.
-    ids = np.memmap(DATA / "valid.bin", dtype=np.uint16, mode="r")[:60]
+    ids = np.memmap(out / "valid.bin", dtype=np.uint16, mode="r")[:60]
     print("Decoded start of valid.bin:\n", tok.decode(ids.tolist()))
 
 
