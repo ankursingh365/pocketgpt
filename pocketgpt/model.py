@@ -72,6 +72,12 @@ def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.T
     rotated = torch.stack((x1 * cos - x2 * sin, x1 * sin + x2 * cos), dim=-1)
     return rotated.flatten(-2)                                          # re-interleave the pairs
 
+class KVCache:
+    """Preallocated keys/values for one layer: (batch, n_head, max_len, head_dim)."""
+
+    def __init__(self, batch_size: int, n_head: int, max_len: int, head_dim: int, device, dtype):
+        self.k = torch.zeros(batch_size, n_head, max_len, head_dim, device=device, dtype=dtype)
+        self.v = torch.zeros_like(self.k)
 
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: GPTConfig):
@@ -81,18 +87,24 @@ class CausalSelfAttention(nn.Module):
         self.proj = nn.Linear(cfg.d_model, cfg.d_model, bias=False)      # W_O: mixes the heads
         self.use_rope = cfg.pos_encoding == "rope"
 
-    def forward(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
+    def forward(self, x, cos, sin, cache: "KVCache | None" = None, start_pos: int = 0):
         B, T, C = x.shape
-        q, k, v = self.qkv(x).split(C, dim=-1)                           # each (B, T, C)
-        # Split the width into heads: (B, T, C) -> (B, n_head, T, head_dim)
+        q, k, v = self.qkv(x).split(C, dim=-1)
         q = q.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         k = k.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         v = v.view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         if self.use_rope:
-            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)      # position enters here
-        # softmax(Q K^T / sqrt(d) + causal mask) V  -- the formula you verified in step 7
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
-        y = y.transpose(1, 2).contiguous().view(B, T, C)                 # concatenate the heads
+            q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        if cache is not None:
+            assert T == 1 or start_pos == 0, "prefill must start at position 0"
+            cache.k[:B, :, start_pos:start_pos + T] = k          # store the new keys/values...
+            cache.v[:B, :, start_pos:start_pos + T] = v
+            k = cache.k[:B, :, :start_pos + T]                   # ...and attend over everything so far
+            v = cache.v[:B, :, :start_pos + T]
+        # Several queries at once (training / prompt prefill) need the causal mask.
+        # A single new query may look at every earlier position, so no mask is needed.
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=T > 1)
+        y = y.transpose(1, 2).contiguous().view(B, T, C)
         return self.proj(y)
 
 
@@ -119,8 +131,8 @@ class Block(nn.Module):
         self.norm2 = RMSNorm(cfg.d_model)
         self.mlp = SwiGLU(cfg)
 
-    def forward(self, x, cos, sin):
-        x = x + self.attn(self.norm1(x), cos, sin)
+    def forward(self, x, cos, sin, cache=None, start_pos: int = 0):
+        x = x + self.attn(self.norm1(x), cos, sin, cache, start_pos)
         x = x + self.mlp(self.norm2(x))
         return x
 
@@ -153,34 +165,31 @@ class GPT(nn.Module):
         if isinstance(module, (nn.Linear, nn.Embedding)):
             nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-    def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None):
-        """idx: (B, T) token ids.  Returns logits (B, T, V) and, if targets are given, the loss."""
+    def forward(self, idx: torch.Tensor, targets: torch.Tensor | None = None,
+                caches: list[KVCache] | None = None, start_pos: int = 0):
+        """idx: (B, T) token ids starting at absolute position start_pos."""
         B, T = idx.shape
-        if T > self.cfg.block_size:
-            raise ValueError(f"sequence length {T} > block_size {self.cfg.block_size}")
+        if start_pos + T > self.cfg.block_size:
+            raise ValueError(f"positions up to {start_pos + T} exceed block_size {self.cfg.block_size}")
 
-        x = self.tok_emb(idx)                                            # (B, T, d)
+        x = self.tok_emb(idx)
         if self.pos_emb is not None:
-            x = x + self.pos_emb(torch.arange(T, device=idx.device))
-        cos, sin = self.rope_cos[:T], self.rope_sin[:T]
-        for block in self.blocks:
-            x = block(x, cos, sin)
-        logits = self.lm_head(self.norm_f(x))                            # (B, T, V)
+            x = x + self.pos_emb(torch.arange(start_pos, start_pos + T, device=idx.device))
+        cos = self.rope_cos[start_pos:start_pos + T]           # rotation angles for THESE positions
+        sin = self.rope_sin[start_pos:start_pos + T]
+        for i, block in enumerate(self.blocks):
+            x = block(x, cos, sin, None if caches is None else caches[i], start_pos)
+        logits = self.lm_head(self.norm_f(x))
 
         loss = None
         if targets is not None:
-            # Flatten so every position is one classification over V tokens.
             loss = F.cross_entropy(logits.view(-1, logits.size(-1)).float(), targets.view(-1))
         return logits, loss
 
-    def num_params(self, non_embedding: bool = False) -> int:
-        """Parameter count (the tied embedding is counted once)."""
-        n = sum(p.numel() for p in self.parameters())
-        if non_embedding:
-            n -= self.tok_emb.weight.numel()
-            if self.pos_emb is not None:
-                n -= self.pos_emb.weight.numel()
-        return n
+    def new_kv_cache(self, batch_size: int, device, dtype=torch.float32) -> list[KVCache]:
+        """One empty cache per layer, big enough for the full context."""
+        return [KVCache(batch_size, self.cfg.n_head, self.cfg.block_size, self.cfg.head_dim, device, dtype)
+                for _ in range(self.cfg.n_layer)]
 
     @torch.no_grad()
     def generate(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 1.0,

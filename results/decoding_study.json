@@ -1,0 +1,50 @@
+{
+  "real TinyStories (reference)": {
+    "distinct_2": 0.602,
+    "repeated_4gram_pct": 1.8,
+    "mean_length_tokens": 244.4,
+    "finished_pct": 100.0
+  },
+  "greedy": {
+    "distinct_2": 0.04,
+    "repeated_4gram_pct": 4.03,
+    "mean_length_tokens": 152.0,
+    "finished_pct": 100.0
+  },
+  "temp 0.5": {
+    "distinct_2": 0.425,
+    "repeated_4gram_pct": 2.5,
+    "mean_length_tokens": 162.0,
+    "finished_pct": 100.0
+  },
+  "temp 1.0 (pure sampling)": {
+    "distinct_2": 0.586,
+    "repeated_4gram_pct": 0.91,
+    "mean_length_tokens": 180.1,
+    "finished_pct": 100.0
+  },
+  "temp 1.5": {
+    "distinct_2": 0.908,
+    "repeated_4gram_pct": 0.0,
+    "mean_length_tokens": 263.1,
+    "finished_pct": 90.0
+  },
+  "top-k 40, temp 0.8": {
+    "distinct_2": 0.488,
+    "repeated_4gram_pct": 2.8,
+    "mean_length_tokens": 186.9,
+    "finished_pct": 100.0
+  },
+  "top-p 0.9, temp 0.8": {
+    "distinct_2": 0.462,
+    "repeated_4gram_pct": 1.48,
+    "mean_length_tokens": 155.6,
+    "finished_pct": 100.0
+  },
+  "top-p 0.9 + rep. 1.2": {
+    "distinct_2": 0.541,
+    "repeated_4gram_pct": 0.59,
+    "mean_length_tokens": 162.5,
+    "finished_pct": 100.0
+  }
+}
