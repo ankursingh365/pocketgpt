@@ -181,3 +181,20 @@ class GPT(nn.Module):
             if self.pos_emb is not None:
                 n -= self.pos_emb.weight.numel()
         return n
+
+    @torch.no_grad()
+    def generate(self, idx: torch.Tensor, max_new_tokens: int, temperature: float = 1.0,
+                 top_k: int | None = None, eot_id: int | None = None) -> torch.Tensor:
+        """Simple sampling loop: predict a token, append it, repeat. (Upgraded in step 10.)"""
+        for _ in range(max_new_tokens):
+            context = idx[:, -self.cfg.block_size:]                  # never exceed the context
+            logits, _ = self(context)
+            logits = logits[:, -1, :].float() / max(temperature, 1e-6)  # only the last position
+            if top_k is not None:
+                kth_best = torch.topk(logits, min(top_k, logits.size(-1))).values[:, [-1]]
+                logits[logits < kth_best] = float("-inf")              # keep only the top k tokens
+            next_id = torch.multinomial(torch.softmax(logits, dim=-1), num_samples=1)
+            idx = torch.cat([idx, next_id], dim=1)
+            if eot_id is not None and (next_id == eot_id).all():
+                break
+        return idx

@@ -1,0 +1,12 @@
+{"step": 250, "tokens_seen": 8192000, "train_loss": 4.6825, "val_loss": 2.8865, "val_bits_per_char": 1.0522, "lr": 0.0009993200938527421, "grad_norm": 1.061, "elapsed_min": 1.53}
+{"step": 500, "tokens_seen": 16384000, "train_loss": 2.5213, "val_loss": 2.2633, "val_bits_per_char": 0.825, "lr": 0.0009749139887595705, "grad_norm": 0.619, "elapsed_min": 2.88}
+{"step": 750, "tokens_seen": 24576000, "train_loss": 2.1425, "val_loss": 2.0342, "val_bits_per_char": 0.7415, "lr": 0.0009172943304189712, "grad_norm": 0.629, "elapsed_min": 4.18}
+{"step": 1000, "tokens_seen": 32768000, "train_loss": 1.9735, "val_loss": 1.9147, "val_bits_per_char": 0.698, "lr": 0.000830964979944062, "grad_norm": 0.594, "elapsed_min": 5.49}
+{"step": 1250, "tokens_seen": 40960000, "train_loss": 1.8762, "val_loss": 1.8356, "val_bits_per_char": 0.6692, "lr": 0.0007226739017574422, "grad_norm": 0.599, "elapsed_min": 6.81}
+{"step": 1500, "tokens_seen": 49152000, "train_loss": 1.8098, "val_loss": 1.7827, "val_bits_per_char": 0.6499, "lr": 0.0006008857065490832, "grad_norm": 0.544, "elapsed_min": 8.09}
+{"step": 1750, "tokens_seen": 57344000, "train_loss": 1.7594, "val_loss": 1.7339, "val_bits_per_char": 0.6321, "lr": 0.0004751200119674161, "grad_norm": 0.532, "elapsed_min": 9.35}
+{"step": 2000, "tokens_seen": 65536000, "train_loss": 1.721, "val_loss": 1.7005, "val_bits_per_char": 0.6199, "lr": 0.0003552073383158139, "grad_norm": 0.559, "elapsed_min": 10.64}
+{"step": 2250, "tokens_seen": 73728000, "train_loss": 1.6863, "val_loss": 1.6723, "val_bits_per_char": 0.6096, "lr": 0.00025052070243233165, "grad_norm": 0.54, "elapsed_min": 12.01}
+{"step": 2500, "tokens_seen": 81920000, "train_loss": 1.6599, "val_loss": 1.6488, "val_bits_per_char": 0.6011, "lr": 0.00016924297249073952, "grad_norm": 0.566, "elapsed_min": 13.43}
+{"step": 2750, "tokens_seen": 90112000, "train_loss": 1.6378, "val_loss": 1.6338, "val_bits_per_char": 0.5956, "lr": 0.00011772725119571796, "grad_norm": 0.546, "elapsed_min": 14.76}
+{"step": 3000, "tokens_seen": 98304000, "train_loss": 1.6273, "val_loss": 1.6253, "val_bits_per_char": 0.5925, "lr": 0.00010000028324754557, "grad_norm": 0.563, "elapsed_min": 16.09}
