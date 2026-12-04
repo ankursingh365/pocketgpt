@@ -70,7 +70,8 @@ def main() -> None:
     labels = [tok.token_str(i) for i in ids]
     _, maps = forward_with_attention(xl_model, torch.tensor([ids], device=device))
     panels = [("previous-token head", best_head(xl_scores["previous_token"])),
-              ("induction head", best_head(xl_scores["induction"]))]
+                (f"top induction score ({float(xl_scores['induction'].max()):.3f}): tracks 'ball'",
+               best_head(xl_scores["induction"]))]
     words = [lab.strip() for lab in labels]
     if "She" in words and "Lily" in words:
         she, lily = words.index("She"), words.index("Lily")

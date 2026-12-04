@@ -2,145 +2,129 @@
   {
     "device": "cuda",
     "new_tokens": 64,
-    "tok_per_s_cache": 30.4,
-    "tok_per_s_no_cache": 107.9,
-    "speedup": 0.28,
-    "identical_output": true,
-    "cache_runs": [
-      56.0,
-      30.4,
-      27.5
+    "tok_per_s_cache": 205.7,
+    "tok_per_s_cache_range": [
+      173.7,
+      233.3
     ],
-    "no_cache_runs": [
-      98.3,
-      107.9,
-      128.8
-    ]
+    "tok_per_s_no_cache": 236.9,
+    "tok_per_s_no_cache_range": [
+      226.4,
+      249.8
+    ],
+    "speedup": 0.87,
+    "identical_output": true
   },
   {
     "device": "cuda",
     "new_tokens": 128,
-    "tok_per_s_cache": 106.1,
-    "tok_per_s_no_cache": 117.1,
-    "speedup": 0.91,
-    "identical_output": true,
-    "cache_runs": [
-      103.8,
-      120.5,
-      106.1
+    "tok_per_s_cache": 191.0,
+    "tok_per_s_cache_range": [
+      173.6,
+      231.5
     ],
-    "no_cache_runs": [
-      128.3,
-      109.1,
-      117.1
-    ]
+    "tok_per_s_no_cache": 211.4,
+    "tok_per_s_no_cache_range": [
+      205.2,
+      214.7
+    ],
+    "speedup": 0.9,
+    "identical_output": true
   },
   {
     "device": "cuda",
     "new_tokens": 256,
-    "tok_per_s_cache": 106.9,
-    "tok_per_s_no_cache": 52.2,
-    "speedup": 2.05,
-    "identical_output": true,
-    "cache_runs": [
-      66.9,
-      127.1,
-      106.9
+    "tok_per_s_cache": 233.7,
+    "tok_per_s_cache_range": [
+      206.7,
+      235.7
     ],
-    "no_cache_runs": [
-      52.6,
-      48.7,
-      52.2
-    ]
+    "tok_per_s_no_cache": 224.3,
+    "tok_per_s_no_cache_range": [
+      213.6,
+      244.9
+    ],
+    "speedup": 1.04,
+    "identical_output": true
   },
   {
     "device": "cuda",
     "new_tokens": 480,
-    "tok_per_s_cache": 101.0,
-    "tok_per_s_no_cache": 76.8,
-    "speedup": 1.32,
-    "identical_output": true,
-    "cache_runs": [
-      88.7,
-      115.9,
-      101.0
+    "tok_per_s_cache": 226.1,
+    "tok_per_s_cache_range": [
+      213.9,
+      237.5
     ],
-    "no_cache_runs": [
-      84.3,
-      76.8,
-      49.0
-    ]
+    "tok_per_s_no_cache": 236.6,
+    "tok_per_s_no_cache_range": [
+      218.1,
+      246.8
+    ],
+    "speedup": 0.96,
+    "identical_output": true
   },
   {
     "device": "cpu",
     "new_tokens": 64,
-    "tok_per_s_cache": 67.1,
-    "tok_per_s_no_cache": 159.7,
-    "speedup": 0.42,
-    "identical_output": true,
-    "cache_runs": [
-      66.3,
-      67.1,
-      209.4
+    "tok_per_s_cache": 626.6,
+    "tok_per_s_cache_range": [
+      590.9,
+      667.1
     ],
-    "no_cache_runs": [
-      159.7,
-      181.1,
-      142.3
-    ]
+    "tok_per_s_no_cache": 365.9,
+    "tok_per_s_no_cache_range": [
+      331.4,
+      378.0
+    ],
+    "speedup": 1.71,
+    "identical_output": true
   },
   {
     "device": "cpu",
     "new_tokens": 128,
-    "tok_per_s_cache": 343.9,
-    "tok_per_s_no_cache": 137.4,
-    "speedup": 2.5,
-    "identical_output": true,
-    "cache_runs": [
-      257.4,
-      356.1,
-      343.9
+    "tok_per_s_cache": 629.8,
+    "tok_per_s_cache_range": [
+      595.2,
+      647.4
     ],
-    "no_cache_runs": [
-      141.2,
-      133.9,
-      137.4
-    ]
+    "tok_per_s_no_cache": 263.5,
+    "tok_per_s_no_cache_range": [
+      260.4,
+      287.7
+    ],
+    "speedup": 2.39,
+    "identical_output": true
   },
   {
     "device": "cpu",
     "new_tokens": 256,
-    "tok_per_s_cache": 300.0,
-    "tok_per_s_no_cache": 75.1,
-    "speedup": 4.0,
-    "identical_output": true,
-    "cache_runs": [
-      300.0,
-      324.8,
-      268.9
+    "tok_per_s_cache": 632.0,
+    "tok_per_s_cache_range": [
+      617.9,
+      650.7
     ],
-    "no_cache_runs": [
-      86.1,
-      51.9,
-      75.1
-    ]
+    "tok_per_s_no_cache": 169.6,
+    "tok_per_s_no_cache_range": [
+      169.0,
+      171.6
+    ],
+    "speedup": 3.73,
+    "identical_output": true
   },
   {
     "device": "cpu",
     "new_tokens": 480,
-    "tok_per_s_cache": 78.4,
-    "tok_per_s_no_cache": 30.9,
-    "speedup": 2.53,
-    "identical_output": true,
-    "cache_runs": [
-      50.4,
-      78.4,
-      266.6
+    "tok_per_s_cache": 625.2,
+    "tok_per_s_cache_range": [
+      614.7,
+      642.9
     ],
-    "no_cache_runs": [
-      45.0,
-      30.9,
-      17.3
-    ]
+    "tok_per_s_no_cache": 108.6,
+    "tok_per_s_no_cache_range": [
+      107.9,
+      109.2
+    ],
+    "speedup": 5.76,
+    "identical_output": true
   }
 ]
