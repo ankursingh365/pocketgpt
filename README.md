@@ -118,7 +118,20 @@ int4's damage by isolating outlier weights. At int2 the model's loss is worse th
 
 ### 5. Generation: KV cache and decoding
 
-<!-- TODO: KV-cache table from results/kv_cache_benchmark.json (step 15.1 rerun) -->
+![KV cache benchmark](results/kv_cache_speedup.png)
+
+| Small model, one story at a time | 64 tokens | 128 | 256 | 480 |
+|---|---|---|---|---|
+| CPU, KV cache | 627 tok/s | 630 | 632 | 625 |
+| CPU, no cache | 366 | 264 | 170 | 109 |
+| **CPU speed-up** | **1.71×** | **2.39×** | **3.73×** | **5.76×** |
+| GPU, KV cache | 206 | 191 | 234 | 226 |
+| GPU, no cache | 237 | 211 | 224 | 237 |
+
+Median of 5 runs (min-max ranges in `results/kv_cache_benchmark.json`). With the cache, CPU speed stays flat
+because each step processes one new token; without it, cost grows with the context. Pinning PyTorch to the
+laptop's 6 performance cores raised CPU speed from ~370 to ~630 tokens/s and cut run-to-run noise from up to 5×
+to about ±7%.
 
 The KV cache gives **identical outputs** to full recomputation in every test. On the CPU it is much faster for long
 stories; on the laptop GPU, single-story generation is limited by per-token overheads (kernel launches, Python/GPU
@@ -213,6 +226,7 @@ flowchart LR
 3. **Tests catch silent breakage.** Methods lost during an edit were only caught because a training script called them; a regression test now covers them.
 4. **Per-token loss can't compare tokenizers.** Bits per character can.
 5. **The GPU isn't always faster.** One-story-at-a-time generation of a small model is latency-bound; the CPU wins.
+6. **Know your hardware.** On a hybrid laptop CPU, limiting PyTorch to the 6 performance cores made generation 70% faster and the timings far more stable.
 
 ## Reproduce
 
