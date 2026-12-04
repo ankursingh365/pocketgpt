@@ -1,0 +1,65 @@
+{
+  "settings": [
+    {
+      "setting": "fp16 (reference)",
+      "bits": 16,
+      "val_loss": 1.3086,
+      "bits_per_char": 0.477,
+      "loss_increase_pct": 0.0,
+      "size_mb": 52.43
+    },
+    {
+      "setting": "int8 per-channel",
+      "bits": 8,
+      "val_loss": 1.3087,
+      "bits_per_char": 0.4771,
+      "loss_increase_pct": 0.01,
+      "size_mb": 26.35
+    },
+    {
+      "setting": "int6 per-channel",
+      "bits": 6,
+      "val_loss": 1.3101,
+      "bits_per_char": 0.4776,
+      "loss_increase_pct": 0.12,
+      "size_mb": 19.79
+    },
+    {
+      "setting": "int4 per-channel",
+      "bits": 4,
+      "val_loss": 1.3396,
+      "bits_per_char": 0.4883,
+      "loss_increase_pct": 2.37,
+      "size_mb": 13.24
+    },
+    {
+      "setting": "int4 group-64",
+      "bits": 4,
+      "val_loss": 1.3284,
+      "bits_per_char": 0.4842,
+      "loss_increase_pct": 1.51,
+      "size_mb": 13.96
+    },
+    {
+      "setting": "int3 group-64",
+      "bits": 3,
+      "val_loss": 1.4294,
+      "bits_per_char": 0.5211,
+      "loss_increase_pct": 9.23,
+      "size_mb": 10.68
+    },
+    {
+      "setting": "int2 group-64",
+      "bits": 2,
+      "val_loss": 5.9125,
+      "bits_per_char": 2.1553,
+      "loss_increase_pct": 351.82,
+      "size_mb": 7.41
+    }
+  ],
+  "real_int8_file": {
+    "fp16_file_mb": 56.13,
+    "int8_file_mb": 26.49,
+    "int8_reloaded_val_loss": 1.3087
+  }
+}

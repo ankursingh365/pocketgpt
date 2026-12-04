@@ -1,0 +1,15 @@
+{
+  "actual_xl_loss": 1.3087,
+  "with_floor": {
+    "E": 1.079,
+    "A": 68.509,
+    "alpha": 0.3365,
+    "predicted_xl": 1.3027,
+    "error_pct": -0.46
+  },
+  "pure_power_law": {
+    "alpha": 0.0974,
+    "predicted_xl": 1.2649,
+    "error_pct": -3.35
+  }
+}

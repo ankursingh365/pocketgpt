@@ -2,65 +2,145 @@
   {
     "device": "cuda",
     "new_tokens": 64,
-    "tok_per_s_cache": 50.2,
-    "tok_per_s_no_cache": 57.4,
-    "speedup": 0.87,
-    "identical_output": true
+    "tok_per_s_cache": 30.4,
+    "tok_per_s_no_cache": 107.9,
+    "speedup": 0.28,
+    "identical_output": true,
+    "cache_runs": [
+      56.0,
+      30.4,
+      27.5
+    ],
+    "no_cache_runs": [
+      98.3,
+      107.9,
+      128.8
+    ]
   },
   {
     "device": "cuda",
     "new_tokens": 128,
-    "tok_per_s_cache": 30.7,
-    "tok_per_s_no_cache": 125.7,
-    "speedup": 0.24,
-    "identical_output": true
+    "tok_per_s_cache": 106.1,
+    "tok_per_s_no_cache": 117.1,
+    "speedup": 0.91,
+    "identical_output": true,
+    "cache_runs": [
+      103.8,
+      120.5,
+      106.1
+    ],
+    "no_cache_runs": [
+      128.3,
+      109.1,
+      117.1
+    ]
   },
   {
     "device": "cuda",
     "new_tokens": 256,
-    "tok_per_s_cache": 136.8,
-    "tok_per_s_no_cache": 127.6,
-    "speedup": 1.07,
-    "identical_output": true
+    "tok_per_s_cache": 106.9,
+    "tok_per_s_no_cache": 52.2,
+    "speedup": 2.05,
+    "identical_output": true,
+    "cache_runs": [
+      66.9,
+      127.1,
+      106.9
+    ],
+    "no_cache_runs": [
+      52.6,
+      48.7,
+      52.2
+    ]
   },
   {
     "device": "cuda",
     "new_tokens": 480,
-    "tok_per_s_cache": 129.4,
-    "tok_per_s_no_cache": 139.1,
-    "speedup": 0.93,
-    "identical_output": true
+    "tok_per_s_cache": 101.0,
+    "tok_per_s_no_cache": 76.8,
+    "speedup": 1.32,
+    "identical_output": true,
+    "cache_runs": [
+      88.7,
+      115.9,
+      101.0
+    ],
+    "no_cache_runs": [
+      84.3,
+      76.8,
+      49.0
+    ]
   },
   {
     "device": "cpu",
     "new_tokens": 64,
-    "tok_per_s_cache": 377.9,
-    "tok_per_s_no_cache": 231.1,
-    "speedup": 1.64,
-    "identical_output": true
+    "tok_per_s_cache": 67.1,
+    "tok_per_s_no_cache": 159.7,
+    "speedup": 0.42,
+    "identical_output": true,
+    "cache_runs": [
+      66.3,
+      67.1,
+      209.4
+    ],
+    "no_cache_runs": [
+      159.7,
+      181.1,
+      142.3
+    ]
   },
   {
     "device": "cpu",
     "new_tokens": 128,
-    "tok_per_s_cache": 301.9,
-    "tok_per_s_no_cache": 166.3,
-    "speedup": 1.82,
-    "identical_output": true
+    "tok_per_s_cache": 343.9,
+    "tok_per_s_no_cache": 137.4,
+    "speedup": 2.5,
+    "identical_output": true,
+    "cache_runs": [
+      257.4,
+      356.1,
+      343.9
+    ],
+    "no_cache_runs": [
+      141.2,
+      133.9,
+      137.4
+    ]
   },
   {
     "device": "cpu",
     "new_tokens": 256,
-    "tok_per_s_cache": 376.8,
-    "tok_per_s_no_cache": 117.9,
-    "speedup": 3.2,
-    "identical_output": true
+    "tok_per_s_cache": 300.0,
+    "tok_per_s_no_cache": 75.1,
+    "speedup": 4.0,
+    "identical_output": true,
+    "cache_runs": [
+      300.0,
+      324.8,
+      268.9
+    ],
+    "no_cache_runs": [
+      86.1,
+      51.9,
+      75.1
+    ]
   },
   {
     "device": "cpu",
     "new_tokens": 480,
-    "tok_per_s_cache": 369.0,
-    "tok_per_s_no_cache": 73.3,
-    "speedup": 5.03,
-    "identical_output": true
+    "tok_per_s_cache": 78.4,
+    "tok_per_s_no_cache": 30.9,
+    "speedup": 2.53,
+    "identical_output": true,
+    "cache_runs": [
+      50.4,
+      78.4,
+      266.6
+    ],
+    "no_cache_runs": [
+      45.0,
+      30.9,
+      17.3
+    ]
   }
 ]

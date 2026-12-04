@@ -1,0 +1,67 @@
+{
+  "tiny": {
+    "params": 1377408,
+    "max_previous_token": 0.313,
+    "max_induction": 0.008,
+    "best_induction_head": [
+      1,
+      2
+    ],
+    "max_first_token": 0.013,
+    "repeat_loss_first_half": 13.61,
+    "repeat_loss_second_half": 13.424
+  },
+  "small": {
+    "params": 3443136,
+    "max_previous_token": 0.489,
+    "max_induction": 0.01,
+    "best_induction_head": [
+      5,
+      3
+    ],
+    "max_first_token": 0.016,
+    "repeat_loss_first_half": 12.859,
+    "repeat_loss_second_half": 12.528
+  },
+  "medium": {
+    "params": 7475456,
+    "max_previous_token": 0.353,
+    "max_induction": 0.012,
+    "best_induction_head": [
+      2,
+      4
+    ],
+    "max_first_token": 0.02,
+    "repeat_loss_first_half": 12.916,
+    "repeat_loss_second_half": 12.665
+  },
+  "large": {
+    "params": 15735168,
+    "max_previous_token": 0.343,
+    "max_induction": 0.022,
+    "best_induction_head": [
+      4,
+      4
+    ],
+    "max_first_token": 0.022,
+    "repeat_loss_first_half": 12.538,
+    "repeat_loss_second_half": 12.229
+  },
+  "xl": {
+    "params": 26215616,
+    "max_previous_token": 0.417,
+    "max_induction": 0.015,
+    "best_induction_head": [
+      7,
+      6
+    ],
+    "max_first_token": 0.025,
+    "repeat_loss_first_half": 12.515,
+    "repeat_loss_second_half": 12.197
+  },
+  "pronoun_head_xl": {
+    "layer": 3,
+    "head": 1,
+    "weight": 0.919
+  }
+}

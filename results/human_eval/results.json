@@ -1,0 +1,56 @@
+{
+  "real": {
+    "n": 10,
+    "grammar": {
+      "mean": 5,
+      "std": 0.0,
+      "pct_4_or_5": 100.0
+    },
+    "coherence": {
+      "mean": 4.1,
+      "std": 1.29,
+      "pct_4_or_5": 80.0
+    },
+    "enjoyable": {
+      "mean": 3.7,
+      "std": 0.95,
+      "pct_4_or_5": 60.0
+    }
+  },
+  "xl": {
+    "n": 20,
+    "grammar": {
+      "mean": 4.05,
+      "std": 0.83,
+      "pct_4_or_5": 70.0
+    },
+    "coherence": {
+      "mean": 2.85,
+      "std": 0.93,
+      "pct_4_or_5": 20.0
+    },
+    "enjoyable": {
+      "mean": 2.95,
+      "std": 0.83,
+      "pct_4_or_5": 25.0
+    }
+  },
+  "small": {
+    "n": 20,
+    "grammar": {
+      "mean": 4.45,
+      "std": 0.76,
+      "pct_4_or_5": 85.0
+    },
+    "coherence": {
+      "mean": 2.9,
+      "std": 0.85,
+      "pct_4_or_5": 20.0
+    },
+    "enjoyable": {
+      "mean": 3.05,
+      "std": 0.69,
+      "pct_4_or_5": 25.0
+    }
+  }
+}
